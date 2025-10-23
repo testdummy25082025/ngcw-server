@@ -305,11 +305,18 @@ const fs = require("fs");
 const { createObjectCsvWriter } = require("csv-writer");
 const nodemailer = require("nodemailer");
 
-// Ensure uploads folder exists
-const UPLOADS_DIR = path.join(__dirname, "../uploads");
+// Use /tmp/uploads in serverless environments (Railway, Vercel, AWS Lambda)
+const UPLOADS_DIR =
+  process.env.UPLOADS_DIR || (process.env.DEV_MODE === false
+    ? '/tmp/uploads'
+    : path.join(__dirname, '../uploads'));
+
+// Ensure directory exists
 if (!fs.existsSync(UPLOADS_DIR)) {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
+
+console.log("Uploads folder:", UPLOADS_DIR);
 
 // 📝 Helper: Create safe file name from event title
 const getEventCSVPath = (eventTitle) => {
